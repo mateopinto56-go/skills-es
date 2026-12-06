@@ -1,6 +1,6 @@
 ---
 name: revision-independiente
-description: Protocolo para revisar el trabajo de otro (o de otro agente) de forma independiente, sin heredar sus conclusiones. Úsala antes de aprobar una entrega, un cambio de código o un informe.
+description: Protocolo para revisar el trabajo de otra persona de forma independiente, sin heredar sus conclusiones. Úsala antes de aprobar una entrega, un cambio de código o un informe.
 ---
 # Revisión independiente
 
