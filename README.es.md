@@ -12,6 +12,7 @@ Notas de flujo de trabajo en español en formato `SKILL.md`: procedimientos cort
 | `revision-independiente` | Revisar el trabajo de otro de forma independiente, por evidencia. |
 | `cierre-con-evidencia` | No decir «listo» sin separar creado / válido / probado / revisado / en producción. |
 | `commits-claros` | Escribir commits pequeños y mensajes que se entiendan meses después. |
+| `reporte-de-error` | Escribir un reporte de error que otra persona reproduzca a la primera. |
 
 ## Instalación
 
