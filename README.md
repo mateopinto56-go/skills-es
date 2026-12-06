@@ -11,6 +11,7 @@ A small collection of **skills written in Spanish** for coding agents that load 
 | `informe-de-pendientes` | Hand pending work to a non-technical person as a short table with verified links. |
 | `revision-independiente` | Review someone else's work independently, by evidence. |
 | `cierre-con-evidencia` | Do not claim "done" without separating created / valid / tested / reviewed / live. |
+| `commits-claros` | Write small commits and messages that still make sense months later. |
 
 ## Install
 

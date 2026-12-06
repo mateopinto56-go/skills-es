@@ -16,6 +16,12 @@ class Skills(unittest.TestCase):
             self.assertEqual(m.group(1).strip(), f.parent.name)
             self.assertGreater(len(m.group(2)), 40)
 
+    def test_readmes_list_every_skill(self):
+        for readme in ("README.md", "README.es.md"):
+            text = (ROOT / readme).read_text()
+            for f in SKILLS:
+                self.assertIn(f"`{f.parent.name}`", text, f"{readme} misses {f.parent.name}")
+
     def test_no_personal_paths(self):
         for f in ROOT.rglob("*.md"):
             self.assertNotRegex(f.read_text(), r"/Us[e]rs/|/Vol[u]mes/", str(f))

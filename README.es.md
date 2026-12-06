@@ -11,6 +11,7 @@ Colección pequeña de **skills escritas en español** para agentes de programac
 | `informe-de-pendientes` | Entregar pendientes a una persona no técnica como una tabla corta con enlaces comprobados. |
 | `revision-independiente` | Revisar el trabajo de otro de forma independiente, por evidencia. |
 | `cierre-con-evidencia` | No decir «listo» sin separar creado / válido / probado / revisado / en producción. |
+| `commits-claros` | Escribir commits pequeños y mensajes que se entiendan meses después. |
 
 ## Instalación
 
