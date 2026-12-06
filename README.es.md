@@ -14,6 +14,7 @@ Notas de flujo de trabajo en español en formato `SKILL.md`: procedimientos cort
 | `commits-claros` | Escribir commits pequeños y mensajes que se entiendan meses después. |
 | `reporte-de-error` | Escribir un reporte de error que otra persona reproduzca a la primera. |
 | `pr-pequeno` | Preparar un pull request pequeño y fácil de revisar. |
+| `revisar-pr` | Revisar el pull request de otra persona de forma útil y rápida. |
 
 ## Instalación
 
