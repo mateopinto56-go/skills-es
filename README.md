@@ -14,6 +14,7 @@ Workflow notes written in Spanish, in `SKILL.md` format: short, reusable procedu
 | `commits-claros` | Write small commits and messages that still make sense months later. |
 | `reporte-de-error` | Write a bug report someone else can reproduce on the first try. |
 | `pr-pequeno` | Prepare a small pull request that is easy to review. |
+| `revisar-pr` | Review someone else's pull request quickly and usefully. |
 
 ## Install
 
