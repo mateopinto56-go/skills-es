@@ -15,6 +15,7 @@ Notas de flujo de trabajo en español en formato `SKILL.md`: procedimientos cort
 | `reporte-de-error` | Escribir un reporte de error que otra persona reproduzca a la primera. |
 | `pr-pequeno` | Preparar un pull request pequeño y fácil de revisar. |
 | `revisar-pr` | Revisar el pull request de otra persona de forma útil y rápida. |
+| `changelog` | Mantener un changelog que la gente lea de verdad. |
 
 ## Instalación
 
