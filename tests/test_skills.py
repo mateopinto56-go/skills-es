@@ -17,10 +17,18 @@ class Skills(unittest.TestCase):
             self.assertGreater(len(m.group(2)), 40)
 
     def test_readmes_list_every_skill(self):
+        expected = {f.parent.name for f in SKILLS}
+        listed = {}
         for readme in ("README.md", "README.es.md"):
-            text = (ROOT / readme).read_text()
-            for f in SKILLS:
-                self.assertIn(f"`{f.parent.name}`", text, f"{readme} misses {f.parent.name}")
+            text = (ROOT / readme).read_text(encoding="utf-8")
+            names = set(re.findall(r"^\|\s*`([^`]+)`\s*\|", text, re.M))
+            self.assertEqual(
+                names,
+                expected,
+                f"{readme} mismatch: missing={sorted(expected - names)}, extra={sorted(names - expected)}",
+            )
+            listed[readme] = names
+        self.assertEqual(listed["README.md"], listed["README.es.md"])
 
     def test_no_personal_paths(self):
         for f in ROOT.rglob("*.md"):
