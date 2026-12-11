@@ -35,3 +35,7 @@ The tests check each skill's frontmatter (name equals folder, description presen
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+---
+
+Want it set up for you? → [We install it for you](https://github.com/mateopinto56-go/agent-ops-toolkit/blob/main/docs/lo-instalamos.md?utm_source=github&utm_medium=readme&utm_campaign=skills-es)
