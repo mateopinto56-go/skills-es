@@ -35,3 +35,7 @@ Las pruebas comprueban el encabezado de cada skill (el nombre coincide con la ca
 ## Licencia
 
 MIT, ver [LICENSE](LICENSE).
+
+---
+
+¿Lo quieres montado en tu equipo o negocio? → [Lo instalamos por ti](https://github.com/mateopinto56-go/agent-ops-toolkit/blob/main/docs/lo-instalamos.md?utm_source=github&utm_medium=readme&utm_campaign=skills-es)
