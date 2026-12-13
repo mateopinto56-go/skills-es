@@ -75,10 +75,13 @@ class Skills(unittest.TestCase):
         self.assertEqual(personal_paths("bash install.sh /path/to/skills"), [])
 
 class InstallScript(unittest.TestCase):
-    def run_script(self, *args):
+    def run_script(self, *args, cwd=ROOT):
         return subprocess.run(
-            ["bash", "install.sh", *args], cwd=ROOT, capture_output=True, text=True
+            ["bash", str(ROOT / "install.sh"), *args], cwd=cwd, capture_output=True, text=True
         )
+
+    def tree(self, folder):
+        return {p.relative_to(folder): p.read_bytes() for p in Path(folder).rglob("*") if p.is_file()}
 
     def test_help_exits_zero(self):
         for flag in ("-h", "--help"):
@@ -106,6 +109,38 @@ class InstallScript(unittest.TestCase):
             r = self.run_script(str(dest))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue(any(dest.iterdir()))
+
+    def test_requires_a_destination(self):
+        r = self.run_script()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("usage: bash install.sh <destination-folder>", r.stderr)
+
+    def test_copies_every_skill(self):
+        names = [f.parent.name for f in SKILLS]
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.run_script(tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(sorted(r.stdout.splitlines()), [f"installed: {n}" for n in names])
+            for f in SKILLS:
+                self.assertEqual((Path(tmp) / f.parent.name / "SKILL.md").read_bytes(), f.read_bytes())
+
+    def test_second_run_skips_and_changes_nothing(self):
+        names = [f.parent.name for f in SKILLS]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.run_script(tmp).returncode, 0)
+            (Path(tmp) / names[0] / "SKILL.md").write_text("edited by the user")
+            before = self.tree(tmp)
+            r = self.run_script(tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(sorted(r.stdout.splitlines()), [f"skip (exists): {n}" for n in names])
+            self.assertEqual(self.tree(tmp), before)
+
+    def test_relative_destination_is_resolved_from_the_callers_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.run_script("out", cwd=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
+            self.assertFalse((ROOT / "out").exists())
 
 
 if __name__ == "__main__":
