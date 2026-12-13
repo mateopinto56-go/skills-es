@@ -19,6 +19,12 @@ def frontmatter(text):
             keys[key.strip()] = value
     return keys
 
+PERSONAL = re.compile(r"/Us[e]rs/|/Vol[u]mes/|/ho[m]e/[^/\s]+/|[A-Za-z]:\\Us[e]rs\\")
+
+def personal_paths(text):
+    """Line numbers that contain a personal home folder."""
+    return [n for n, line in enumerate(text.splitlines(), 1) if PERSONAL.search(line)]
+
 class Skills(unittest.TestCase):
     def test_there_are_skills(self):
         self.assertGreaterEqual(len(SKILLS), 5)
@@ -51,8 +57,22 @@ class Skills(unittest.TestCase):
         self.assertEqual(listed["README.md"], listed["README.es.md"])
 
     def test_no_personal_paths(self):
-        for f in ROOT.rglob("*.md"):
-            self.assertNotRegex(f.read_text(), r"/Us[e]rs/|/Vol[u]mes/", str(f))
+        names = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.split("\0")
+        hits = []
+        for name in filter(None, names):
+            data = (ROOT / name).read_bytes()
+            if b"\0" in data:  # binary file
+                continue
+            hits += [f"{name}:{n}" for n in personal_paths(data.decode("utf-8", "replace"))]
+        self.assertEqual(hits, [], "personal paths found")
+
+    def test_personal_path_patterns(self):
+        # Samples are built from parts so this file does not flag itself.
+        for sample in ("/Us" + "ers/alice/project", "/ho" + "me/alice/project", "C:\\Us" + "ers\\alice\\project"):
+            self.assertEqual(personal_paths(sample), [1], sample)
+        self.assertEqual(personal_paths("bash install.sh /path/to/skills"), [])
 
 class InstallScript(unittest.TestCase):
     def run_script(self, *args):
