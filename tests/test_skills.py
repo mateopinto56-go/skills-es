@@ -3,7 +3,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
-FRONT = re.compile(r"\A---\nname: (.+)\ndescription: (.+)\n---\n", re.S)
+
+def frontmatter(text):
+    """Keys of the block between the first two '---' lines, one per line, with surrounding quotes stripped."""
+    lines = text.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return {}
+    keys = {}
+    for line in lines[1:lines.index("---", 1)]:
+        key, sep, value = line.partition(":")
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if sep:
+            keys[key.strip()] = value
+    return keys
+
+PERSONAL = re.compile(r"/Us[e]rs/|/Vol[u]mes/|/ho[m]e/[^/\s]+/|[A-Za-z]:\\Us[e]rs\\")
+
+def personal_paths(text):
+    """Line numbers that contain a personal home folder."""
+    return [n for n, line in enumerate(text.splitlines(), 1) if PERSONAL.search(line)]
 
 class Skills(unittest.TestCase):
     def test_there_are_skills(self):
@@ -11,10 +31,16 @@ class Skills(unittest.TestCase):
 
     def test_frontmatter_and_name_matches_folder(self):
         for f in SKILLS:
-            m = FRONT.match(f.read_text())
-            self.assertIsNotNone(m, f"bad frontmatter: {f}")
-            self.assertEqual(m.group(1).strip(), f.parent.name)
-            self.assertGreater(len(m.group(2)), 40)
+            keys = frontmatter(f.read_text())
+            self.assertTrue({"name", "description"} <= keys.keys(), f"bad frontmatter: {f}")
+            self.assertEqual(keys["name"], f.parent.name)
+            self.assertGreater(len(keys["description"]), 40)
+
+    def test_frontmatter_reads_only_its_own_block(self):
+        body = "# Demo\n\nText.\n\n---\n\nMore text after a rule, long enough to pass forty characters.\n"
+        self.assertEqual(frontmatter("---\nname: demo\ndescription: short\n---\n" + body)["description"], "short")
+        self.assertEqual(frontmatter('---\nname: demo\ndescription: ""\n---\n' + body)["description"], "")
+        self.assertEqual(frontmatter("---\nname: demo\nlicense: MIT\ndescription: x\n---\n" + body)["name"], "demo")
 
     def test_readmes_list_every_skill(self):
         expected = {f.parent.name for f in SKILLS}
@@ -31,14 +57,31 @@ class Skills(unittest.TestCase):
         self.assertEqual(listed["README.md"], listed["README.es.md"])
 
     def test_no_personal_paths(self):
-        for f in ROOT.rglob("*.md"):
-            self.assertNotRegex(f.read_text(), r"/Us[e]rs/|/Vol[u]mes/", str(f))
+        names = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.split("\0")
+        hits = []
+        for name in filter(None, names):
+            data = (ROOT / name).read_bytes()
+            if b"\0" in data:  # binary file
+                continue
+            hits += [f"{name}:{n}" for n in personal_paths(data.decode("utf-8", "replace"))]
+        self.assertEqual(hits, [], "personal paths found")
+
+    def test_personal_path_patterns(self):
+        # Samples are built from parts so this file does not flag itself.
+        for sample in ("/Us" + "ers/alice/project", "/ho" + "me/alice/project", "C:\\Us" + "ers\\alice\\project"):
+            self.assertEqual(personal_paths(sample), [1], sample)
+        self.assertEqual(personal_paths("bash install.sh /path/to/skills"), [])
 
 class InstallScript(unittest.TestCase):
-    def run_script(self, *args):
+    def run_script(self, *args, cwd=ROOT):
         return subprocess.run(
-            ["bash", "install.sh", *args], cwd=ROOT, capture_output=True, text=True
+            ["bash", str(ROOT / "install.sh"), *args], cwd=cwd, capture_output=True, text=True
         )
+
+    def tree(self, folder):
+        return {p.relative_to(folder): p.read_bytes() for p in Path(folder).rglob("*") if p.is_file()}
 
     def test_help_exits_zero(self):
         for flag in ("-h", "--help"):
@@ -66,6 +109,38 @@ class InstallScript(unittest.TestCase):
             r = self.run_script(str(dest))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue(any(dest.iterdir()))
+
+    def test_requires_a_destination(self):
+        r = self.run_script()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("usage: bash install.sh <destination-folder>", r.stderr)
+
+    def test_copies_every_skill(self):
+        names = [f.parent.name for f in SKILLS]
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.run_script(tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(sorted(r.stdout.splitlines()), [f"installed: {n}" for n in names])
+            for f in SKILLS:
+                self.assertEqual((Path(tmp) / f.parent.name / "SKILL.md").read_bytes(), f.read_bytes())
+
+    def test_second_run_skips_and_changes_nothing(self):
+        names = [f.parent.name for f in SKILLS]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.run_script(tmp).returncode, 0)
+            (Path(tmp) / names[0] / "SKILL.md").write_text("edited by the user")
+            before = self.tree(tmp)
+            r = self.run_script(tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(sorted(r.stdout.splitlines()), [f"skip (exists): {n}" for n in names])
+            self.assertEqual(self.tree(tmp), before)
+
+    def test_relative_destination_is_resolved_from_the_callers_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.run_script("out", cwd=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
+            self.assertFalse((ROOT / "out").exists())
 
 
 if __name__ == "__main__":
