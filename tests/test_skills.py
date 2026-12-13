@@ -3,7 +3,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
-FRONT = re.compile(r"\A---\nname: (.+)\ndescription: (.+)\n---\n", re.S)
+
+def frontmatter(text):
+    """Keys of the block between the first two '---' lines, one per line, with surrounding quotes stripped."""
+    lines = text.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return {}
+    keys = {}
+    for line in lines[1:lines.index("---", 1)]:
+        key, sep, value = line.partition(":")
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if sep:
+            keys[key.strip()] = value
+    return keys
 
 class Skills(unittest.TestCase):
     def test_there_are_skills(self):
@@ -11,10 +25,16 @@ class Skills(unittest.TestCase):
 
     def test_frontmatter_and_name_matches_folder(self):
         for f in SKILLS:
-            m = FRONT.match(f.read_text())
-            self.assertIsNotNone(m, f"bad frontmatter: {f}")
-            self.assertEqual(m.group(1).strip(), f.parent.name)
-            self.assertGreater(len(m.group(2)), 40)
+            keys = frontmatter(f.read_text())
+            self.assertTrue({"name", "description"} <= keys.keys(), f"bad frontmatter: {f}")
+            self.assertEqual(keys["name"], f.parent.name)
+            self.assertGreater(len(keys["description"]), 40)
+
+    def test_frontmatter_reads_only_its_own_block(self):
+        body = "# Demo\n\nText.\n\n---\n\nMore text after a rule, long enough to pass forty characters.\n"
+        self.assertEqual(frontmatter("---\nname: demo\ndescription: short\n---\n" + body)["description"], "short")
+        self.assertEqual(frontmatter('---\nname: demo\ndescription: ""\n---\n' + body)["description"], "")
+        self.assertEqual(frontmatter("---\nname: demo\nlicense: MIT\ndescription: x\n---\n" + body)["name"], "demo")
 
     def test_readmes_list_every_skill(self):
         expected = {f.parent.name for f in SKILLS}
