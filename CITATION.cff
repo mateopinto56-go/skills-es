@@ -2,9 +2,6 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "skills-es"
-abstract: >-
-  Workflow notes written in Spanish, in SKILL.md format: short, reusable
-  procedures.
 authors:
   - family-names: "Pinto"
     given-names: "Mateo"
