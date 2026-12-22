@@ -148,6 +148,17 @@ class InstallScript(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
 
+    def test_broken_link_in_the_destination_is_skipped(self):
+        first = SKILLS[0].parent.name
+        with tempfile.TemporaryDirectory() as tmp:
+            link = Path(tmp) / first
+            link.symlink_to(Path(tmp) / "gone")
+            r = self.run_script(tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(f"skip (exists): {first}", r.stdout)
+            self.assertTrue(link.is_symlink())
+            self.assertTrue((Path(tmp) / SKILLS[-1].parent.name / "SKILL.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

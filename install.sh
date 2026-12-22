@@ -21,5 +21,5 @@ cd "$(dirname "$0")"
 mkdir -p "$DEST"
 for d in skills/*/; do
   n=$(basename "$d")
-  if [ -e "$DEST/$n" ]; then echo "skip (exists): $n"; else cp -R "$d" "$DEST/$n"; echo "installed: $n"; fi
+  if [ -e "$DEST/$n" ] || [ -L "$DEST/$n" ]; then echo "skip (exists): $n"; else cp -R "$d" "$DEST/$n"; echo "installed: $n"; fi
 done
