@@ -104,6 +104,11 @@ class Advice(unittest.TestCase):
         for call in calls:
             self.assertRegex(call, r"'unixepoch',\s*'localtime'\)$")
 
+    def test_ios_skill_checks_xcode_with_xcodebuild(self):
+        text = skill("ios-simulator-xcode")
+        self.assertIn("Compruébalo con `xcodebuild -version`", text)
+        self.assertNotIn("instalado (`xcode-select -p`)", text)
+
 class InstallScript(unittest.TestCase):
     def run_script(self, *args, cwd=ROOT):
         return subprocess.run(

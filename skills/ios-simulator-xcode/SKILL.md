@@ -4,7 +4,7 @@ description: Compilar una app iOS con Xcode y gestionar el simulador (listar, ar
 ---
 # iOS Simulator con Xcode
 
-Usa `xcodebuild` y `xcrun simctl`. Requiere Xcode instalado (`xcode-select -p`).
+Usa `xcodebuild` y `xcrun simctl`. Requiere Xcode instalado. Compruébalo con `xcodebuild -version`; `xcode-select -p` solo dice qué carpeta de desarrollo está elegida.
 
 ## Pasos
 1. **Detecta** el proyecto o workspace (`xcodebuild -list`) y los simuladores disponibles (`xcrun simctl list devices available`).
