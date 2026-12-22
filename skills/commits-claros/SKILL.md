@@ -22,7 +22,7 @@ Un commit es una frase de la historia del proyecto. Quien lea `git log` dentro d
 ## El cuerpo (si el asunto no basta)
 - Deja una línea en blanco tras el asunto y corta a ~72 columnas.
 - Cuenta el **porqué**: qué fallaba, qué alternativas descartaste, qué efecto secundario esperas. El qué ya lo dice el diff.
-- Enlaza el issue (`Cierra #12`) cuando exista.
+- Enlaza el issue cuando exista. En GitHub escribe la palabra en inglés, `Closes #12`: en español queda la mención, pero el issue no se cierra solo.
 
 ## Ejemplo
 ```
@@ -32,7 +32,7 @@ Con una lista vacía, promedio() lanzaba ZeroDivisionError y
 tumbaba el informe completo. Ahora devuelve None y el informe
 muestra «sin datos» en esa fila.
 
-Cierra #12
+Closes #12
 ```
 
 ## Tamaño

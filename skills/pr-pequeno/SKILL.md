@@ -23,7 +23,7 @@ La revisión es el cuello de botella de casi todos los equipos. Un PR pequeño s
 Una o dos frases con el cambio visible.
 
 ## Por qué
-El problema o el issue (Cierra #123).
+El problema o el issue (Closes #123).
 
 ## Cómo probarlo
 1. pasos concretos
@@ -32,6 +32,7 @@ El problema o el issue (Cierra #123).
 ## Notas para quien revisa
 Dónde mirar con más cuidado, qué decidiste no hacer y por qué.
 ```
+- En GitHub, deja `Closes` en inglés: en español el issue no se cierra solo. Tampoco se cierra si el PR no va a la rama por defecto del repositorio.
 - Añade capturas o un vídeo corto solo si cambia algo visual.
 - Si el PR depende de otro, enlázalo y dilo en la primera línea.
 

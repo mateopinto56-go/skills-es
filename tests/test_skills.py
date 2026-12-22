@@ -74,6 +74,23 @@ class Skills(unittest.TestCase):
             self.assertEqual(personal_paths(sample), [1], sample)
         self.assertEqual(personal_paths("bash install.sh /path/to/skills"), [])
 
+def skill(name):
+    return (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+
+class Advice(unittest.TestCase):
+    """Advice that was wrong once. These read the text; they do not run the commands."""
+
+    def test_commit_skill_uses_a_closing_keyword_github_reads(self):
+        text = skill("commits-claros")
+        self.assertNotRegex(text, r"Cierra #\d")
+        self.assertRegex(text, r"(?m)^Closes #12$")
+
+    def test_pr_skill_uses_a_closing_keyword_github_reads(self):
+        text = skill("pr-pequeno")
+        self.assertNotRegex(text, r"Cierra #\d")
+        self.assertIn("(Closes #123)", text)
+        self.assertIn("si el PR no va a la rama por defecto", text)
+
 class InstallScript(unittest.TestCase):
     def run_script(self, *args, cwd=ROOT):
         return subprocess.run(
