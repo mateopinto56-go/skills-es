@@ -20,7 +20,7 @@ Workflow notes written in Spanish, in `SKILL.md` format: short, reusable procedu
 ## Install
 
 ```sh
-git clone <this repo> && cd skills-es
+git clone https://github.com/mateopinto56-go/skills-es.git && cd skills-es
 bash install.sh /path/to/skills      # copies every skill there, never overwrites
 ```
 

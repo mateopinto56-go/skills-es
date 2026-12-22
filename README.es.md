@@ -20,7 +20,7 @@ Notas de flujo de trabajo en español en formato `SKILL.md`: procedimientos cort
 ## Instalación
 
 ```sh
-git clone <este repositorio> && cd skills-es
+git clone https://github.com/mateopinto56-go/skills-es.git && cd skills-es
 bash install.sh /ruta/a/skills       # copia todas las skills allí, sin sobrescribir
 ```
 
