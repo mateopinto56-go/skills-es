@@ -98,6 +98,12 @@ class Advice(unittest.TestCase):
         self.assertIn('la copia sin `-readonly` (`sqlite3 copia.db "<consulta>"`)', text)
         self.assertIn("carpeta temporal nueva y bórrala al acabar", text)
 
+    def test_sql_skill_counts_days_in_local_time(self):
+        calls = re.findall(r"date\([^)]*'unixepoch'[^)]*\)", skill("historial-sql"))
+        self.assertEqual(len(calls), 2, calls)
+        for call in calls:
+            self.assertRegex(call, r"'unixepoch',\s*'localtime'\)$")
+
 class InstallScript(unittest.TestCase):
     def run_script(self, *args, cwd=ROOT):
         return subprocess.run(

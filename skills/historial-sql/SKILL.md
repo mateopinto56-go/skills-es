@@ -17,11 +17,11 @@ Muchas herramientas guardan su historial (sesiones, mensajes, registros) en una 
 1. **Mira el esquema antes de consultar**: `.tables` y `.schema <tabla>`. Cambia entre versiones; no supongas columnas.
 2. Localiza las **sesiones** (tabla de sesiones: id, título, fechas) filtrando por día o por palabra del título.
 3. Para leer el contenido, une los **mensajes** de esa sesión con sus partes de texto ordenados por tiempo, con un rango acotado.
-4. Para contar (sesiones por día, errores por tipo) usa `GROUP BY` sobre la fecha convertida con `date(x/1000, 'unixepoch')` si el tiempo está en milisegundos.
+4. Para contar (sesiones por día, errores por tipo) usa `GROUP BY` sobre la fecha convertida con `date(x/1000, 'unixepoch', 'localtime')` si el tiempo está en milisegundos. Sin `'localtime'` el día se cuenta en UTC.
 5. Si hay un índice de búsqueda de texto (tablas FTS), úsalo antes de recorrer todo con `LIKE`.
 
 ## Ejemplo
 ```sh
 sqlite3 -readonly "$DB" ".tables"
-sqlite3 -readonly "$DB" "SELECT date(time_created/1000,'unixepoch') d, count(*) FROM session GROUP BY d ORDER BY d DESC LIMIT 7;"
+sqlite3 -readonly "$DB" "SELECT date(time_created/1000,'unixepoch','localtime') d, count(*) FROM session GROUP BY d ORDER BY d DESC LIMIT 7;"
 ```
