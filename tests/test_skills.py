@@ -118,6 +118,12 @@ class Advice(unittest.TestCase):
         rule = next(l for l in skill("changelog").splitlines() if l.startswith("- Sube la versión mayor"))
         self.assertIn("0.y.z", rule)
 
+    def test_evidence_skill_description_lists_every_state(self):
+        text = skill("cierre-con-evidencia")
+        states = [s.lower() for s in re.findall(r"(?m)^\d\. \*\*(.+?)\*\*:", text)]
+        self.assertEqual(len(states), 5, states)
+        self.assertIn(f"({', '.join(states)})", frontmatter(text)["description"])
+
 class InstallScript(unittest.TestCase):
     def run_script(self, *args, cwd=ROOT):
         return subprocess.run(
