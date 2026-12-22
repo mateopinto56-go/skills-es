@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copy the skills into a destination folder given as the only argument. Never overwrites.
 set -euo pipefail
+unset CDPATH  # with CDPATH set, "cd" prints the folder and DEST would hold it twice
 
 usage() { echo "usage: bash install.sh <destination-folder>"; }
 die() { usage >&2; exit 2; }

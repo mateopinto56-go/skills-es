@@ -1,4 +1,4 @@
-import re, subprocess, tempfile, unittest
+import os, re, subprocess, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,6 +141,12 @@ class InstallScript(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
             self.assertFalse((ROOT / "out").exists())
+
+    def test_cdpath_does_not_break_a_relative_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run(["bash", str(ROOT / "install.sh"), "out"], cwd=tmp, env={**os.environ, "CDPATH": "."}, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
 
 
 if __name__ == "__main__":
