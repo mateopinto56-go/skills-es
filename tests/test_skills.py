@@ -109,6 +109,15 @@ class Advice(unittest.TestCase):
         self.assertIn("Compruébalo con `xcodebuild -version`", text)
         self.assertNotIn("instalado (`xcode-select -p`)", text)
 
+    def test_changelog_example_follows_its_own_rules(self):
+        example = skill("changelog").split("```")[1]
+        self.assertRegex(example, r"(?m)^## \[[1-9]\d*\.0\.0\] - ")
+        self.assertRegex(example, r"### Eliminado\n- \*\*Incompatible:\*\* ")
+
+    def test_changelog_skill_names_the_initial_development_exception(self):
+        rule = next(l for l in skill("changelog").splitlines() if l.startswith("- Sube la versión mayor"))
+        self.assertIn("0.y.z", rule)
+
 class InstallScript(unittest.TestCase):
     def run_script(self, *args, cwd=ROOT):
         return subprocess.run(
