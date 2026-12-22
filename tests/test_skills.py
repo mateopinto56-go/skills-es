@@ -1,4 +1,4 @@
-import os, re, subprocess, tempfile, unittest
+import os, plistlib, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -158,6 +158,20 @@ class InstallScript(unittest.TestCase):
             self.assertIn(f"skip (exists): {first}", r.stdout)
             self.assertTrue(link.is_symlink())
             self.assertTrue((Path(tmp) / SKILLS[-1].parent.name / "SKILL.md").is_file())
+
+
+class IosSimulatorSkill(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "darwin", "needs the macOS plist tools")
+    def test_bundle_id_command_reads_a_relative_app_path(self):
+        text = (ROOT / "skills/ios-simulator-xcode/SKILL.md").read_text(encoding="utf-8")
+        command = re.search(r"bundle identifier: `([^`]+)`", text).group(1)
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "build/dd/A.app"
+            app.mkdir(parents=True)
+            (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.example.app"}))
+            command = command.replace("<ruta>", "build/dd/A")
+            r = subprocess.run(command.split(), cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip(), "com.example.app", r.stderr)
 
 
 if __name__ == "__main__":
