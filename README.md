@@ -32,7 +32,7 @@ bash install.sh /path/to/skills      # copies every skill there, never overwrite
 bash tests/run.sh
 ```
 
-The tests check each skill's frontmatter (name equals folder, description present) and that no personal paths slipped in.
+The tests check each skill's frontmatter (name equals folder, description present) and that no personal paths slipped in. They also check the installer and a few pieces of advice that were wrong once.
 
 ## License
 

@@ -32,7 +32,7 @@ bash install.sh /ruta/a/skills       # copia todas las skills allí, sin sobresc
 bash tests/run.sh
 ```
 
-Las pruebas comprueban el encabezado de cada skill (el nombre coincide con la carpeta, hay descripción) y que no se colaron rutas personales.
+Las pruebas comprueban el encabezado de cada skill (el nombre coincide con la carpeta, hay descripción) y que no se colaron rutas personales. También comprueban el instalador y algunos consejos que antes estaban mal.
 
 ## Licencia
 
