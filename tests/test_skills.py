@@ -91,6 +91,13 @@ class Advice(unittest.TestCase):
         self.assertIn("(Closes #123)", text)
         self.assertIn("si el PR no va a la rama por defecto", text)
 
+    def test_sql_skill_copies_a_live_database_with_backup(self):
+        text = skill("historial-sql")
+        self.assertIn("no copies el archivo con `cp`", text)
+        self.assertIn('sqlite3 -readonly "$DB" ".backup copia.db"', text)
+        self.assertIn('la copia sin `-readonly` (`sqlite3 copia.db "<consulta>"`)', text)
+        self.assertIn("carpeta temporal nueva y bórrala al acabar", text)
+
 class InstallScript(unittest.TestCase):
     def run_script(self, *args, cwd=ROOT):
         return subprocess.run(
