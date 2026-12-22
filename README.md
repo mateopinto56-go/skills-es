@@ -21,10 +21,10 @@ Workflow notes written in Spanish, in `SKILL.md` format: short, reusable procedu
 
 ```sh
 git clone https://github.com/mateopinto56-go/skills-es.git && cd skills-es
-bash install.sh /path/to/skills      # copies every skill there, never overwrites
+bash install.sh /path/to/skills
 ```
 
-`/path/to/skills` is a placeholder: use the folder where your tool looks for `SKILL.md` skills (check its documentation). The installer creates the folder if it is missing and copies one subfolder per skill into it.
+`/path/to/skills` is a placeholder: use the folder where your tool looks for `SKILL.md` skills (check its documentation). The installer creates the folder if it is missing and copies one subfolder per skill into it. It never overwrites a skill that is already there.
 
 ## Tests
 

@@ -21,10 +21,10 @@ Notas de flujo de trabajo en español en formato `SKILL.md`: procedimientos cort
 
 ```sh
 git clone https://github.com/mateopinto56-go/skills-es.git && cd skills-es
-bash install.sh /ruta/a/skills       # copia todas las skills allí, sin sobrescribir
+bash install.sh /ruta/a/skills
 ```
 
-`/ruta/a/skills` es un marcador: usa la carpeta donde tu herramienta busca skills `SKILL.md` (consulta su documentación). El instalador crea la carpeta si no existe y copia en ella una subcarpeta por skill.
+`/ruta/a/skills` es un marcador: usa la carpeta donde tu herramienta busca skills `SKILL.md` (consulta su documentación). El instalador crea la carpeta si no existe y copia en ella una subcarpeta por skill. Nunca sobrescribe una skill que ya esté allí.
 
 ## Pruebas
 
