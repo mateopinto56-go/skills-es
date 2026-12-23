@@ -281,6 +281,14 @@ class CommitSkill(unittest.TestCase):
             self.assertEqual(self.git(m.replace("<ruta>", "new.txt"), "y\n" * 9).returncode, 0, m)
         self.assertEqual(self.git("diff --cached --name-only").stdout.split(), ["new.txt", "old.txt"])
 
+    def test_a_file_can_be_unstaged_before_the_first_commit(self):
+        (self.repo / "extra.txt").write_text("x")
+        self.git("add extra.txt")
+        codes = [self.git(m.replace("<ruta>", "extra.txt")).returncode for m in self.commands("1. ", "restore", "rm")]
+        self.assertIn(0, codes, "no command of the skill works without a first commit")
+        self.assertEqual(self.git("ls-files").stdout, "")
+        self.assertTrue((self.repo / "extra.txt").exists())
+
 
 class IosSimulatorSkill(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "darwin", "needs the macOS plist tools")

@@ -8,7 +8,7 @@ description: "Escribir commits pequeños y mensajes que se entiendan seis meses 
 Un commit es una frase de la historia del proyecto. Quien lea `git log` dentro de seis meses (a menudo tú) debe entender qué cambió y por qué sin abrir el diff.
 
 ## Antes de hacer commit
-1. `git status` y `git diff --staged`: revisa lo que de verdad entra. Si hay archivos que no esperabas, sácalos con `git restore --staged <ruta>`.
+1. `git status` y `git diff --staged`: revisa lo que de verdad entra. Si hay archivos que no esperabas, sácalos con `git restore --staged <ruta>` (si el repo aún no tiene ningún commit, con `git rm --cached <ruta>`).
 2. Pregúntate: ¿esto es **un** cambio? Si para describirlo necesitas «y» (arregla el login **y** renombra variables), son dos commits.
 3. Si mezclaste cosas en el árbol de trabajo, marca antes los archivos nuevos con `git add -N <ruta>` (si no, se quedan fuera sin aviso) y sepáralas con `git add -p` y elige los trozos de cada cambio.
 4. Pasa las pruebas rápidas. Un commit que rompe la compilación estorba al buscar errores con `git bisect`.
