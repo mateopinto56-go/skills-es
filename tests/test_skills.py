@@ -240,6 +240,38 @@ class HistorySkill(unittest.TestCase):
                     self.assertNotEqual(r.returncode, 0, m)
 
 
+class CommitSkill(unittest.TestCase):
+    """Runs the git commands of commits-claros in a throwaway repository."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name)
+        self.git("init -q")
+
+    def git(self, args, stdin=""):
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_EDITOR": "true"}
+        me = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+        return subprocess.run(["git", *me, *args.split()], cwd=self.repo, env=env, input=stdin, capture_output=True, text=True)
+
+    def commands(self, start, *prefixes):
+        """The git commands, without the word git, of the line of the skill that starts with `start`."""
+        line = next(l for l in skill("commits-claros").splitlines() if l.startswith(start))
+        return [m for m in re.findall(r"`git ([^`]+)`", line) if m.startswith(prefixes)]
+
+    def test_rewording_the_last_commit_leaves_staged_files_out(self):
+        (self.repo / "one.txt").write_text("1")
+        self.git("add one.txt")
+        self.git("commit -qm wrong")
+        (self.repo / "other.txt").write_text("2")
+        self.git("add other.txt")
+        command = self.commands("- Último commit mal escrito", "commit")[0]
+        self.assertEqual(self.git(command + " -m right").returncode, 0)
+        self.assertEqual(self.git("log --format=%s").stdout, "right\n")
+        self.assertEqual(self.git("ls-tree --name-only HEAD").stdout.split(), ["one.txt"])
+        self.assertEqual(self.git("diff --cached --name-only").stdout.split(), ["other.txt"])
+
+
 class IosSimulatorSkill(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "darwin", "needs the macOS plist tools")
     def test_bundle_id_command_reads_a_relative_app_path(self):

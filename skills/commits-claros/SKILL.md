@@ -41,7 +41,7 @@ Closes #12
 - Formatear archivos enteros va solo, nunca mezclado con un arreglo.
 
 ## Corregir antes de compartir
-- Último commit mal escrito y aún no subido: `git commit --amend`.
+- Último commit mal escrito y aún no subido: `git commit --amend --only` cambia solo el mensaje. Sin `--only` también entra lo que tengas preparado.
 - Varios commits de apuntes: `git rebase -i origin/main` y combínalos con `fixup`.
 - Una vez subido a una rama compartida, no reescribas la historia. Para deshacer algo ya publicado usa `git revert <commit>`.
 
