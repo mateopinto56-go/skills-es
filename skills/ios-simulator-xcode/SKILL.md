@@ -4,7 +4,7 @@ description: Compilar una app iOS con Xcode y gestionar el simulador (listar, ar
 ---
 # iOS Simulator con Xcode
 
-Usa `xcodebuild` y `xcrun simctl`. Requiere Xcode instalado (`xcode-select -p`).
+Usa `xcodebuild` y `xcrun simctl`. Requiere Xcode instalado. Compruébalo con `xcodebuild -version`; `xcode-select -p` solo dice qué carpeta de desarrollo está elegida.
 
 ## Pasos
 1. **Detecta** el proyecto o workspace (`xcodebuild -list`) y los simuladores disponibles (`xcrun simctl list devices available`).
@@ -13,7 +13,7 @@ Usa `xcodebuild` y `xcrun simctl`. Requiere Xcode instalado (`xcode-select -p`).
 4. **Compila** para el simulador con una carpeta DerivedData propia:
    `set -o pipefail; xcodebuild -scheme <Esquema> -destination "id=<UDID>" -derivedDataPath build/dd build | tail -n 40`
    Con `pipefail` un error de compilación no se disfraza de éxito al canalizar la salida.
-5. **Comprueba** el código de salida y que exista el `.app` en `build/dd/Build/Products/`. Lee su bundle identifier: `defaults read <ruta>.app/Info CFBundleIdentifier`.
+5. **Comprueba** el código de salida y que exista el `.app` en `build/dd/Build/Products/`. Lee su bundle identifier: `plutil -extract CFBundleIdentifier raw <ruta>.app/Info.plist`.
 6. **Instala y lanza**: `xcrun simctl install <UDID> <ruta>.app` y `xcrun simctl launch <UDID> <bundle-id>`.
 7. **Captura** cuando la app ya haya arrancado, a un archivo nuevo: `xcrun simctl io <UDID> screenshot salida.png`.
 

@@ -1,6 +1,6 @@
 ---
 name: cierre-con-evidencia
-description: Úsala antes de afirmar que algo está terminado, arreglado o funcionando. Obliga a separar los estados (creado, válido, probado, en producción) y a citar la evidencia del alcance exacto que se afirma.
+description: Úsala antes de afirmar que algo está terminado, arreglado o funcionando. Obliga a separar los estados (creado, válido, probado, revisado, en producción) y a citar la evidencia del alcance exacto que se afirma.
 ---
 # Cierre con evidencia
 
