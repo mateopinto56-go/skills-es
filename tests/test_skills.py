@@ -1,4 +1,4 @@
-import os, plistlib, re, shutil, subprocess, sys, tempfile, unittest
+import os, plistlib, re, shutil, sqlite3, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,9 +94,15 @@ class Advice(unittest.TestCase):
     def test_sql_skill_copies_a_live_database_with_backup(self):
         text = skill("historial-sql")
         self.assertIn("no copies el archivo con `cp`", text)
-        self.assertIn('sqlite3 -readonly "${DB:?falta la ruta}" ".backup copia.db"', text)
-        self.assertIn('la copia sin `-readonly` (`sqlite3 copia.db "<consulta>"`)', text)
-        self.assertIn("carpeta temporal nueva y bórrala al acabar", text)
+        self.assertIn("carpeta temporal nueva: `.backup` sustituye sin avisar", text)
+        self.assertIn('la copia sin `-readonly` (`sqlite3 "${C:?falta la copia}" "<consulta>"`)', text)
+        self.assertIn("Bórrala al acabar", text)
+
+    def test_sql_skill_explains_the_wal_database_macos_does_not_open(self):
+        text = skill("historial-sql")
+        self.assertIn("En macOS, `-readonly` tampoco abre la original si está en modo WAL", text)
+        self.assertIn("«unable to open database file»", text)
+        self.assertNotIn('" ".tables"', text)
 
     def test_sql_skill_counts_days_in_local_time(self):
         calls = re.findall(r"date\([^)]*'unixepoch'[^)]*\)", skill("historial-sql"))
@@ -230,14 +236,56 @@ class HistorySkill(unittest.TestCase):
     @unittest.skipUnless(shutil.which("sqlite3"), "needs sqlite3")
     def test_every_command_on_the_original_stops_without_a_path(self):
         text = skill("historial-sql")
-        commands = [m.strip("`") for m in re.findall(r"`sqlite3 -readonly [^`]+`|^sqlite3 .+$", text, re.M)]
-        self.assertEqual(len(commands), 4, commands)
-        env = {k: v for k, v in os.environ.items() if k != "DB"}
+        commands = [m.strip("`") for m in re.findall(r"`(?:C=|sqlite3 )[^`\n]+`|^sqlite3 .+$", text, re.M)]
+        self.assertEqual(len(commands), 5, commands)
+        env = {k: v for k, v in os.environ.items() if k not in ("DB", "C")}
         with tempfile.TemporaryDirectory() as tmp:
             for m in commands:
                 for extra in ({}, {"DB": ""}):
                     r = subprocess.run(["bash", "-c", m.replace("<consulta>", "select 1")], cwd=tmp, env={**env, **extra}, stdin=subprocess.DEVNULL, capture_output=True, text=True)
                     self.assertNotEqual(r.returncode, 0, m)
+
+    def run_command(self, command, db, cwd):
+        env = {**os.environ, "DB": str(db), "TMPDIR": str(cwd)}
+        return subprocess.run(["bash", "-c", command], cwd=cwd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+
+    def database(self, path, table):
+        """A database in WAL mode with one table and one row, closed."""
+        db = sqlite3.connect(path)
+        db.execute("pragma journal_mode=wal")
+        db.execute(f"create table {table}(id)")
+        db.execute(f"insert into {table} values(1)")
+        db.commit()
+        db.close()
+
+    @unittest.skipUnless(shutil.which("sqlite3"), "needs sqlite3")
+    def test_the_backup_command_leaves_an_existing_copy_alone(self):
+        command = next(m for m in re.findall(r"`([^`]+)`", skill("historial-sql")) if "sqlite3" in m and ".backup" in m)
+        with tempfile.TemporaryDirectory() as tmp:
+            source, mine = Path(tmp) / "h.db", Path(tmp) / "copia.db"
+            self.database(source, "session")
+            self.database(mine, "facturas")
+            live = sqlite3.connect(source)  # in use, as in the skill
+            live.execute("insert into session values(2)")
+            live.commit()
+            r = self.run_command(command, source, tmp)
+            live.close()
+            self.assertEqual(r.returncode, 0, r.stderr)
+            left = sqlite3.connect(mine)
+            self.assertEqual(left.execute("select name from sqlite_master").fetchall(), [("facturas",)])
+            left.close()
+            copy = sqlite3.connect(r.stdout.strip())
+            self.assertEqual(copy.execute("select count(*) from session").fetchone(), (2,))
+            copy.close()
+
+    @unittest.skipUnless(shutil.which("sqlite3"), "needs sqlite3")
+    def test_the_first_command_never_looks_like_an_empty_history(self):
+        command = re.search(r"^sqlite3 .+$", skill("historial-sql"), re.M)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "h.db"
+            self.database(source, "session")
+            r = self.run_command(command, source, tmp)
+            self.assertTrue(r.returncode != 0 or "session" in r.stdout, r)
 
 
 class CommitSkill(unittest.TestCase):
