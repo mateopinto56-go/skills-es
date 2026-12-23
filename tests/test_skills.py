@@ -1,4 +1,4 @@
-import os, plistlib, re, subprocess, sys, tempfile, unittest
+import os, plistlib, re, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,7 +94,7 @@ class Advice(unittest.TestCase):
     def test_sql_skill_copies_a_live_database_with_backup(self):
         text = skill("historial-sql")
         self.assertIn("no copies el archivo con `cp`", text)
-        self.assertIn('sqlite3 -readonly "$DB" ".backup copia.db"', text)
+        self.assertIn('sqlite3 -readonly "${DB:?falta la ruta}" ".backup copia.db"', text)
         self.assertIn('la copia sin `-readonly` (`sqlite3 copia.db "<consulta>"`)', text)
         self.assertIn("carpeta temporal nueva y bórrala al acabar", text)
 
@@ -208,6 +208,20 @@ class InstallScript(unittest.TestCase):
             self.assertIn(f"skip (exists): {first}", r.stdout)
             self.assertTrue(link.is_symlink())
             self.assertTrue((Path(tmp) / SKILLS[-1].parent.name / "SKILL.md").is_file())
+
+
+class HistorySkill(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("sqlite3"), "needs sqlite3")
+    def test_every_command_on_the_original_stops_without_a_path(self):
+        text = skill("historial-sql")
+        commands = [m.strip("`") for m in re.findall(r"`sqlite3 -readonly [^`]+`|^sqlite3 .+$", text, re.M)]
+        self.assertEqual(len(commands), 4, commands)
+        env = {k: v for k, v in os.environ.items() if k != "DB"}
+        with tempfile.TemporaryDirectory() as tmp:
+            for m in commands:
+                for extra in ({}, {"DB": ""}):
+                    r = subprocess.run(["bash", "-c", m.replace("<consulta>", "select 1")], cwd=tmp, env={**env, **extra}, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+                    self.assertNotEqual(r.returncode, 0, m)
 
 
 class IosSimulatorSkill(unittest.TestCase):
