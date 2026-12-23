@@ -209,6 +209,22 @@ class InstallScript(unittest.TestCase):
             self.assertTrue(link.is_symlink())
             self.assertTrue((Path(tmp) / SKILLS[-1].parent.name / "SKILL.md").is_file())
 
+    def test_a_copy_cut_halfway_is_finished_by_the_next_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest, fake = Path(tmp) / "out", Path(tmp) / "bin"
+            fake.mkdir()
+            # as with a full disk: the folder is created and its files are not
+            (fake / "cp").write_text('#!/bin/sh\nmkdir "$3"\nexit 1\n')
+            (fake / "cp").chmod(0o755)
+            r = subprocess.run(["bash", str(ROOT / "install.sh"), str(dest)], env={**os.environ, "PATH": f"{fake}:{os.environ['PATH']}"}, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            message = r.stderr
+            r = self.run_script(str(dest))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            for f in SKILLS:
+                self.assertTrue((dest / f.parent.name / "SKILL.md").is_file(), f"{f.parent.name} is empty: {r.stdout}")
+            self.assertIn("unfinished copy", message)
+
 
 class HistorySkill(unittest.TestCase):
     @unittest.skipUnless(shutil.which("sqlite3"), "needs sqlite3")
