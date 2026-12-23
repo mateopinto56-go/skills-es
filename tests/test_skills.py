@@ -271,6 +271,16 @@ class CommitSkill(unittest.TestCase):
         self.assertEqual(self.git("ls-tree --name-only HEAD").stdout.split(), ["one.txt"])
         self.assertEqual(self.git("diff --cached --name-only").stdout.split(), ["other.txt"])
 
+    def test_a_new_file_enters_a_commit_picked_by_pieces(self):
+        (self.repo / "old.txt").write_text("a\n")
+        self.git("add old.txt")
+        self.git("commit -qm one")
+        (self.repo / "old.txt").write_text("a\nb\n")
+        (self.repo / "new.txt").write_text("new\n")
+        for m in self.commands("3. ", "add"):
+            self.assertEqual(self.git(m.replace("<ruta>", "new.txt"), "y\n" * 9).returncode, 0, m)
+        self.assertEqual(self.git("diff --cached --name-only").stdout.split(), ["new.txt", "old.txt"])
+
 
 class IosSimulatorSkill(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "darwin", "needs the macOS plist tools")
