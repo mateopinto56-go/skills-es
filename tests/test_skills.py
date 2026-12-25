@@ -44,7 +44,6 @@ class Skills(unittest.TestCase):
 
     def test_readmes_list_every_skill(self):
         expected = {f.parent.name for f in SKILLS}
-        listed = {}
         for readme in ("README.md", "README.es.md"):
             text = (ROOT / readme).read_text(encoding="utf-8")
             names = set(re.findall(r"^\|\s*`([^`]+)`\s*\|", text, re.M))
@@ -53,8 +52,6 @@ class Skills(unittest.TestCase):
                 expected,
                 f"{readme} mismatch: missing={sorted(expected - names)}, extra={sorted(names - expected)}",
             )
-            listed[readme] = names
-        self.assertEqual(listed["README.md"], listed["README.es.md"])
 
     def test_no_personal_paths(self):
         names = subprocess.run(
