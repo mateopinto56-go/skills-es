@@ -18,7 +18,6 @@ fi
 
 DEST="$(mkdir -p -- "$1" && cd -- "$1" && pwd)"
 cd "$(dirname "$0")"
-mkdir -p "$DEST"
 # Copy under another name first: a copy cut halfway must not look installed on the next run.
 tmp=""
 trap 'if [ -n "$tmp" ]; then echo "install.sh: unfinished copy, you can delete it: $tmp" >&2; fi' EXIT
