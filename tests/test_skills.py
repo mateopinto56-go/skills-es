@@ -164,11 +164,12 @@ class InstallScript(unittest.TestCase):
     def test_copies_every_skill(self):
         names = [f.parent.name for f in SKILLS]
         with tempfile.TemporaryDirectory() as tmp:
-            r = self.run_script(tmp)
+            dest = Path(tmp) / "a new folder"
+            r = self.run_script(str(dest))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(sorted(r.stdout.splitlines()), [f"installed: {n}" for n in names])
             for f in SKILLS:
-                self.assertEqual((Path(tmp) / f.parent.name / "SKILL.md").read_bytes(), f.read_bytes())
+                self.assertEqual((dest / f.parent.name / "SKILL.md").read_bytes(), f.read_bytes())
 
     def test_second_run_skips_and_changes_nothing(self):
         names = [f.parent.name for f in SKILLS]
