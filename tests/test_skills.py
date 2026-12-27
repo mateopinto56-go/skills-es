@@ -44,7 +44,6 @@ class Skills(unittest.TestCase):
 
     def test_readmes_list_every_skill(self):
         expected = {f.parent.name for f in SKILLS}
-        listed = {}
         for readme in ("README.md", "README.es.md"):
             text = (ROOT / readme).read_text(encoding="utf-8")
             names = set(re.findall(r"^\|\s*`([^`]+)`\s*\|", text, re.M))
@@ -53,8 +52,6 @@ class Skills(unittest.TestCase):
                 expected,
                 f"{readme} mismatch: missing={sorted(expected - names)}, extra={sorted(names - expected)}",
             )
-            listed[readme] = names
-        self.assertEqual(listed["README.md"], listed["README.es.md"])
 
     def test_no_personal_paths(self):
         names = subprocess.run(
@@ -131,9 +128,9 @@ class Advice(unittest.TestCase):
         self.assertIn(f"({', '.join(states)})", frontmatter(text)["description"])
 
 class InstallScript(unittest.TestCase):
-    def run_script(self, *args, cwd=ROOT):
+    def run_script(self, *args, cwd=ROOT, env=None):
         return subprocess.run(
-            ["bash", str(ROOT / "install.sh"), *args], cwd=cwd, capture_output=True, text=True
+            ["bash", str(ROOT / "install.sh"), *args], cwd=cwd, env=env, capture_output=True, text=True
         )
 
     def tree(self, folder):
@@ -159,13 +156,6 @@ class InstallScript(unittest.TestCase):
             self.assertIn(f"install.sh: not a folder: {dest}", r.stderr)
             self.assertEqual(dest.read_text(), "keep me")
 
-    def test_installs_into_a_new_folder(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            dest = Path(tmp) / "skills-out"
-            r = self.run_script(str(dest))
-            self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertTrue(any(dest.iterdir()))
-
     def test_requires_a_destination(self):
         r = self.run_script()
         self.assertEqual(r.returncode, 2)
@@ -174,11 +164,12 @@ class InstallScript(unittest.TestCase):
     def test_copies_every_skill(self):
         names = [f.parent.name for f in SKILLS]
         with tempfile.TemporaryDirectory() as tmp:
-            r = self.run_script(tmp)
+            dest = Path(tmp) / "a new folder"
+            r = self.run_script(str(dest))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(sorted(r.stdout.splitlines()), [f"installed: {n}" for n in names])
             for f in SKILLS:
-                self.assertEqual((Path(tmp) / f.parent.name / "SKILL.md").read_bytes(), f.read_bytes())
+                self.assertEqual((dest / f.parent.name / "SKILL.md").read_bytes(), f.read_bytes())
 
     def test_second_run_skips_and_changes_nothing(self):
         names = [f.parent.name for f in SKILLS]
@@ -192,17 +183,12 @@ class InstallScript(unittest.TestCase):
             self.assertEqual(self.tree(tmp), before)
 
     def test_relative_destination_is_resolved_from_the_callers_folder(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            r = self.run_script("out", cwd=tmp)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
-            self.assertFalse((ROOT / "out").exists())
-
-    def test_cdpath_does_not_break_a_relative_destination(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run(["bash", str(ROOT / "install.sh"), "out"], cwd=tmp, env={**os.environ, "CDPATH": "."}, capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
+        for extra in ({}, {"CDPATH": "."}):
+            with self.subTest(extra), tempfile.TemporaryDirectory() as tmp:
+                r = self.run_script("out", cwd=tmp, env={**os.environ, **extra})
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((Path(tmp) / "out" / SKILLS[0].parent.name / "SKILL.md").is_file())
+                self.assertFalse((ROOT / "out").exists())
 
     def test_broken_link_in_the_destination_is_skipped(self):
         first = SKILLS[0].parent.name
