@@ -4,6 +4,8 @@
 
 Notas de flujo de trabajo en español en formato `SKILL.md`: procedimientos cortos y reutilizables (revisión, cierre con evidencia, commits, informes). El contenido está en español a propósito, para equipos hispanohablantes.
 
+![Terminal: install.sh copia diez skills en una carpeta, y head enseña el principio de commits-claros](docs/demo.gif)
+
 | Skill | Uso |
 | --- | --- |
 | `ios-simulator-xcode` | Compilar una app iOS y manejar el simulador con `xcodebuild` y `simctl`. |

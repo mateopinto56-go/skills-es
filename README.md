@@ -4,6 +4,8 @@ English | [Español](README.es.md)
 
 Workflow notes written in Spanish, in `SKILL.md` format: short, reusable procedures (review, closing work with evidence, commits, reports). The content is in Spanish on purpose, for Spanish-speaking teams.
 
+![Terminal: install.sh copies ten skills into a folder, and head shows the start of commits-claros, in Spanish](docs/demo.gif)
+
 | Skill | Use |
 | --- | --- |
 | `ios-simulator-xcode` | Build an iOS app and drive the simulator with `xcodebuild` and `simctl`. |
