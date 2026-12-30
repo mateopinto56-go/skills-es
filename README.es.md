@@ -2,9 +2,9 @@
 
 # skills-es
 
-Notas de flujo de trabajo en español en formato `SKILL.md`: procedimientos cortos y reutilizables (revisión, cierre con evidencia, commits, informes). El contenido está en español a propósito, para equipos hispanohablantes.
+Diez skills en español: commits pequeños, revisión de pull requests, reportes de error y cierre con pruebas. Cada una es un `SKILL.md` corto, para las herramientas de programación que cargan ese formato. Están en español a propósito, para equipos hispanohablantes.
 
-![Terminal: install.sh copia diez skills en una carpeta, y head enseña el principio de commits-claros](docs/demo.gif)
+![Terminal: install.sh copia diez skills en una carpeta, y los primeros renglones de commits-claros](docs/demo.gif)
 
 | Skill | Uso |
 | --- | --- |
