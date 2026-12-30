@@ -12,6 +12,7 @@ mkdir _site
 pandoc README.md --from=gfm-raw_html --to=html5 --standalone \
   --lua-filter=scripts/pages-links.lua --template=scripts/pages.html --metadata pagetitle="skills-es: SKILL.md workflow notes in Spanish" \
   --metadata canonical="https://mateopinto56-go.github.io/${source_url##*/}/" --metadata description="Workflow notes written in Spanish, in SKILL.md format: code review, closing work with evidence, commits and reports." \
+  --metadata image="$(curl -fsSL --max-time 20 "$source_url" | sed -n 's/.*<meta property="og:image" content="\([^"]*\)".*/\1/p' | head -1)" \
   --output=_site/index.html
 # Sin etiquetas activas en la salida.
 if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.html; then echo 'HTML activo en la salida'; exit 1; fi
