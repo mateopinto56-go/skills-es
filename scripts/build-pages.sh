@@ -10,8 +10,11 @@ export PAGES_SOURCE_URL="$source_url"
 test ! -e _site || { echo '_site ya existe; retirarlo antes de construir'; exit 1; }
 mkdir _site
 pandoc README.md --from=gfm-raw_html --to=html5 --standalone \
-  --lua-filter=scripts/pages-links.lua --template=scripts/pages.html --metadata pagetitle="${source_url##*/}" \
+  --lua-filter=scripts/pages-links.lua --template=scripts/pages.html --metadata pagetitle="skills-es: SKILL.md workflow notes in Spanish" \
+  --metadata canonical="https://mateopinto56-go.github.io/${source_url##*/}/" --metadata description="Workflow notes written in Spanish, in SKILL.md format: code review, closing work with evidence, commits and reports." \
   --output=_site/index.html
 # Sin etiquetas activas en la salida.
 if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.html; then echo 'HTML activo en la salida'; exit 1; fi
 grep -q '<main>' _site/index.html
+# Our own page passes our own check, or it is not published.
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates#v0.8.0 _site

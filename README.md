@@ -2,7 +2,9 @@ English | [Español](README.es.md)
 
 # skills-es
 
-Workflow notes written in Spanish, in `SKILL.md` format: short, reusable procedures (review, closing work with evidence, commits, reports). The content is in Spanish on purpose, for Spanish-speaking teams.
+Ten skills in Spanish: small commits, pull request reviews, bug reports, and closing work with evidence. Each one is a short `SKILL.md`, for coding tools that load that format. They are in Spanish on purpose, for Spanish-speaking teams.
+
+![Terminal: install.sh copies ten skills into a folder, and the first lines of commits-claros, in Spanish](docs/demo.gif)
 
 | Skill | Use |
 | --- | --- |
