@@ -29,5 +29,10 @@ function Image(image)
   if relative(image.src) then image.src = source .. "/raw/refs/heads/main/" .. plain(image.src) end
   return image
 end
+-- Una orden corta no se parte: el navegador corta --history detrás de sus guiones.
+function Code(code)
+  if #code.text < 25 then code.classes = { "short" } end
+  return code
+end
 function RawBlock() return {} end
 function RawInline() return {} end
