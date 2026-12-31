@@ -2,6 +2,30 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.2.0](https://github.com/mateopinto56-go/skills-es/releases/tag/v0.2.0) - 2027-01-01
+
+`install.sh` says which of your copies are an older version, and `--update` replaces the ones you did not edit. The skills are the same as in v0.1.1.
+
+### What was wrong
+
+- `install.sh` printed `skip (exists)` for every skill that was already there, with the new text or with an old one. If you installed v0.1.0 and later ran the installer of v0.1.1, you still have the old skills, and the installer did not tell you. One of them is the `historial-sql` that does not say how to copy a database in use, and a plain `cp` can leave a damaged copy.
+- The README did not say how to update. In a clone from the time of v0.1.0, `git pull` stops with an error about divergent branches, because the history of `main` was rewritten after that release.
+- A folder with the name of a skill and no `SKILL.md` inside looked installed.
+
+### What changes
+
+- For each skill that is already there, `install.sh` says if it is `up to date`, an `older version`, or `kept`. A skill is kept when it is different and it is not an earlier version from this repository: you edited it, or it is a link. Without `--update` it changes none of them.
+- `install.sh --update` replaces the `SKILL.md` of the ones that are an older version, and only those. It leaves any other file that you have in the folder of the skill.
+- For the ones it keeps, it prints the command that compares yours with the new one.
+- It recognises an older version by the git history. From a ZIP or a shallow clone it cannot, so it keeps every copy that is different.
+- The README has the steps to update, and they also work in a clone from the time of v0.1.0.
+
+### What you need to do
+
+- In your clone: `git fetch && git checkout -q origin/main`, and then `bash install.sh --update` with the folder where you installed the skills.
+- To take the new version of a skill that was kept, move your folder out of the skills folder and run `install.sh` again. Then copy your changes back.
+- If a script of yours reads `skip (exists)`, that line is now one of the ones above, or `skip (exists, but has no SKILL.md)`.
+
 ## [v0.1.1](https://github.com/mateopinto56-go/skills-es/releases/tag/v0.1.1) - 2026-12-23
 
 Fixes one instruction that could give you a damaged copy of a database, and three errors in `install.sh`. All are present in v0.1.0.

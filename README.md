@@ -26,7 +26,20 @@ git clone https://github.com/mateopinto56-go/skills-es.git && cd skills-es
 bash install.sh /path/to/skills
 ```
 
-`/path/to/skills` is a placeholder: use the folder where your tool looks for `SKILL.md` skills (check its documentation). The installer creates the folder if it is missing and copies one subfolder per skill into it. It never overwrites a skill that is already there.
+`/path/to/skills` is a placeholder: use the folder where your tool looks for `SKILL.md` skills (check its documentation). The installer creates the folder if it is missing and copies one subfolder per skill into it. If a skill is already there, it does not change it.
+
+## Update
+
+In your clone of skills-es, with the same folder as the first time:
+
+```sh
+git fetch && git checkout -q origin/main
+bash install.sh --update /path/to/skills
+```
+
+It replaces the copies that are an earlier version without changes. If you edited one, it keeps yours and prints the command that compares it with the new one. Without `--update`, it only says which copies are older.
+
+It recognises an earlier version by the git history. In a ZIP or a shallow clone (`--depth 1`) that history is missing, so it keeps every copy that is different.
 
 ## Tests
 

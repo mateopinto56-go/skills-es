@@ -35,6 +35,8 @@ class Skills(unittest.TestCase):
             self.assertTrue({"name", "description"} <= keys.keys(), f"bad frontmatter: {f}")
             self.assertEqual(keys["name"], f.parent.name)
             self.assertGreater(len(keys["description"]), 40)
+            files = {p.name for p in f.parent.iterdir()} - {".DS_Store"}
+            self.assertEqual(files, {"SKILL.md"}, "install.sh --update only replaces SKILL.md")
 
     def test_frontmatter_reads_only_its_own_block(self):
         body = "# Demo\n\nText.\n\n---\n\nMore text after a rule, long enough to pass forty characters.\n"
@@ -52,6 +54,10 @@ class Skills(unittest.TestCase):
                 expected,
                 f"{readme} mismatch: missing={sorted(expected - names)}, extra={sorted(names - expected)}",
             )
+
+    def test_citation_has_the_version_of_the_changelog(self):
+        latest = re.search(r"(?m)^## \[v([\d.]+)\]", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))[1]
+        self.assertIn(f'version: "{latest}"\n', (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
 
     def test_no_personal_paths(self):
         names = subprocess.run(
@@ -140,12 +146,12 @@ class InstallScript(unittest.TestCase):
         for flag in ("-h", "--help"):
             r = self.run_script(flag)
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertIn("usage: bash install.sh <destination-folder>", r.stdout)
+            self.assertIn("usage: bash install.sh [--update] <destination-folder>", r.stdout)
 
     def test_rejects_unknown_option(self):
         r = self.run_script("--bogus")
         self.assertEqual(r.returncode, 2)
-        self.assertIn("usage: bash install.sh <destination-folder>", r.stderr)
+        self.assertIn("usage: bash install.sh [--update] <destination-folder>", r.stderr)
 
     def test_rejects_destination_that_is_a_file(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -159,7 +165,7 @@ class InstallScript(unittest.TestCase):
     def test_requires_a_destination(self):
         r = self.run_script()
         self.assertEqual(r.returncode, 2)
-        self.assertIn("usage: bash install.sh <destination-folder>", r.stderr)
+        self.assertIn("usage: bash install.sh [--update] <destination-folder>", r.stderr)
 
     def test_copies_every_skill(self):
         names = [f.parent.name for f in SKILLS]
@@ -171,7 +177,7 @@ class InstallScript(unittest.TestCase):
             for f in SKILLS:
                 self.assertEqual((dest / f.parent.name / "SKILL.md").read_bytes(), f.read_bytes())
 
-    def test_second_run_skips_and_changes_nothing(self):
+    def test_second_run_changes_nothing(self):
         names = [f.parent.name for f in SKILLS]
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self.run_script(tmp).returncode, 0)
@@ -179,7 +185,9 @@ class InstallScript(unittest.TestCase):
             before = self.tree(tmp)
             r = self.run_script(tmp)
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(sorted(r.stdout.splitlines()), [f"skip (exists): {n}" for n in names])
+            lines = r.stdout.splitlines()
+            self.assertEqual([l for l in lines if l.startswith("kept")], [f"kept (not the same as the new one): {names[0]}"])
+            self.assertEqual([l for l in lines if l.startswith("up to date")], [f"up to date: {n}" for n in names[1:]])
             self.assertEqual(self.tree(tmp), before)
 
     def test_relative_destination_is_resolved_from_the_callers_folder(self):
@@ -197,7 +205,7 @@ class InstallScript(unittest.TestCase):
             link.symlink_to(Path(tmp) / "gone")
             r = self.run_script(tmp)
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertIn(f"skip (exists): {first}", r.stdout)
+            self.assertIn(f"skip (exists, but has no SKILL.md): {first}", r.stdout)
             self.assertTrue(link.is_symlink())
             self.assertTrue((Path(tmp) / SKILLS[-1].parent.name / "SKILL.md").is_file())
 
@@ -216,6 +224,96 @@ class InstallScript(unittest.TestCase):
             for f in SKILLS:
                 self.assertTrue((dest / f.parent.name / "SKILL.md").is_file(), f"{f.parent.name} is empty: {r.stdout}")
             self.assertIn("unfinished copy", message)
+
+
+class UpdateCopies(unittest.TestCase):
+    """install.sh over a copy of an older version, with a repository of two versions and one skill."""
+
+    def git(self, folder, *args):
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
+        me = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+        subprocess.run(["git", *me, *args], cwd=folder, env=env, check=True, capture_output=True, text=True)
+
+    def commit(self, text, *args):
+        (self.origin / "skills/demo/SKILL.md").write_text(text)
+        self.git(self.origin, "add", ".")
+        self.git(self.origin, "commit", "-qm", text.strip(), *args)
+
+    def bash(self, *args):
+        return subprocess.run(["bash", *map(str, args)], cwd=self.tmp, capture_output=True, text=True)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.origin, self.clone, self.dest = self.tmp / "origin", self.tmp / "clone", self.tmp / "my skills"
+        self.copy = self.dest / "demo/SKILL.md"
+        (self.origin / "skills/demo").mkdir(parents=True)
+        shutil.copy(ROOT / "install.sh", self.origin)
+        self.git(self.origin, "init", "-q", "-b", "main")
+        self.commit("start\n")
+        self.commit("old\n")
+        self.git(self.tmp, "clone", "-q", "origin", "clone")
+        self.assertEqual(self.bash(self.origin / "install.sh", self.dest).returncode, 0)
+        # The history of main was rewritten once, after v0.1.0: same texts, other commits.
+        self.commit("old\n", "--amend", "--reset-author", "--date=2026-01-01T00:00:00")
+        self.commit("new\n")
+
+    def test_an_older_copy_is_reported_with_the_command_that_updates_it(self):
+        mine = self.dest / "demo/notes.md"
+        mine.write_text("mine")
+        r = self.bash(self.origin / "install.sh", self.dest)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("older version: demo\n", r.stdout)
+        self.assertEqual(self.copy.read_text(), "old\n")
+        r = self.bash("-c", r.stdout.splitlines()[-1])
+        self.assertEqual((r.returncode, r.stdout), (0, "updated: demo\n"), r.stderr)
+        self.assertEqual(self.copy.read_text(), "new\n")
+        self.assertEqual(mine.read_text(), "mine")
+        self.assertEqual(sorted(p.name for p in self.dest.rglob("*")), ["SKILL.md", "demo", "notes.md"])
+
+    def test_update_keeps_an_edited_copy_and_says_how_to_compare_it(self):
+        self.copy.write_text("old\nmy line\n")
+        r = self.bash(self.origin / "install.sh", "--update", self.dest)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("kept (not the same as the new one): demo\n", r.stdout)
+        self.assertEqual(self.copy.read_text(), "old\nmy line\n")
+        compare = re.search(r"compare: (.+)", r.stdout)[1]
+        self.assertRegex(self.bash("-c", compare).stdout, r"(?m)^-my line$")
+
+    def test_update_does_not_write_through_a_link(self):
+        for link in (self.dest / "demo", self.copy):
+            with self.subTest(link.name):
+                target = self.tmp / f"elsewhere-{link.name}"
+                link.rename(target)
+                link.symlink_to(target)
+                r = self.bash(self.origin / "install.sh", "--update", self.dest)
+                self.assertIn("kept (not the same as the new one): demo\n", r.stdout, r.stderr)
+                self.assertTrue(link.is_symlink())
+                self.assertEqual(self.copy.read_text(), "old\n")
+                link.unlink()
+                target.rename(link)
+
+    def test_update_keeps_the_copy_when_there_is_no_history_to_compare(self):
+        (self.origin / ".git").rename(self.tmp / "history")  # as in a ZIP
+        self.git(self.tmp, "clone", "-q", "--depth", "1", f"file://{self.tmp / 'history'}", "shallow")
+        for source in (self.origin, self.tmp / "shallow"):
+            r = self.bash(source / "install.sh", "--update", self.dest)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("kept (not the same as the new one): demo\n", r.stdout)
+            self.assertEqual(self.copy.read_text(), "old\n")
+
+    def test_the_update_steps_of_the_readmes_work_in_a_clone_from_before(self):
+        for readme, path in (("README.md", "/path/to/skills"), ("README.es.md", "/ruta/a/skills")):
+            with self.subTest(readme):
+                text = (ROOT / readme).read_text(encoding="utf-8")
+                steps = re.search(r"## (?:Update|Actualizar)\n.*?```sh\n(.*?)```", text, re.S)[1]
+                self.assertIn(path, steps)
+                shutil.copytree(self.clone, self.tmp / readme, symlinks=True)
+                self.copy.write_text("old\n")
+                r = self.bash("-ec", f'cd {readme}\n' + steps.replace(path, f'"{self.dest}"'))
+                self.assertEqual((r.returncode, r.stdout), (0, "updated: demo\n"), r.stderr)
+                self.assertEqual(self.copy.read_text(), "new\n")
 
 
 class HistorySkill(unittest.TestCase):

@@ -26,7 +26,20 @@ git clone https://github.com/mateopinto56-go/skills-es.git && cd skills-es
 bash install.sh /ruta/a/skills
 ```
 
-`/ruta/a/skills` es un marcador: usa la carpeta donde tu herramienta busca skills `SKILL.md` (consulta su documentación). El instalador crea la carpeta si no existe y copia en ella una subcarpeta por skill. Nunca sobrescribe una skill que ya esté allí.
+`/ruta/a/skills` es un marcador: usa la carpeta donde tu herramienta busca skills `SKILL.md` (consulta su documentación). El instalador crea la carpeta si no existe y copia en ella una subcarpeta por skill. Si una skill ya está allí, no la cambia.
+
+## Actualizar
+
+En tu clon de skills-es, con la misma carpeta que la primera vez:
+
+```sh
+git fetch && git checkout -q origin/main
+bash install.sh --update /ruta/a/skills
+```
+
+Sustituye las copias que son una versión anterior sin cambios. Si editaste una, deja la tuya y escribe la orden que la compara con la nueva. Sin `--update`, solo dice qué copias son antiguas.
+
+Reconoce una versión anterior por la historia de git. En un ZIP o en un clon superficial (`--depth 1`) falta esa historia, así que deja como está toda copia que sea distinta.
 
 ## Pruebas
 
