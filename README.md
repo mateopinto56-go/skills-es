@@ -30,7 +30,7 @@ bash install.sh /path/to/skills
 
 ## Update
 
-In your clone of skills-es, with the same folder as the first time:
+In your clone of skills-es, or in a new one, with the same folder as the first time:
 
 ```sh
 git fetch && git checkout -q origin/main

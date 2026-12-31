@@ -22,7 +22,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 
 ### What you need to do
 
-- In your clone: `git fetch && git checkout -q origin/main`, and then `bash install.sh --update` with the folder where you installed the skills.
+- In your clone, or in a new one: `git fetch && git checkout -q origin/main`, and then `bash install.sh --update` with the folder where you installed the skills.
 - To take the new version of a skill that was kept, move your folder out of the skills folder and run `install.sh` again. Then copy your changes back.
 - If a script of yours reads `skip (exists)`, that line is now one of the ones above, or `skip (exists, but has no SKILL.md)`.
 

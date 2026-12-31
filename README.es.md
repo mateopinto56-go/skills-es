@@ -30,7 +30,7 @@ bash install.sh /ruta/a/skills
 
 ## Actualizar
 
-En tu clon de skills-es, con la misma carpeta que la primera vez:
+En tu clon de skills-es, o en uno nuevo, con la misma carpeta que la primera vez:
 
 ```sh
 git fetch && git checkout -q origin/main

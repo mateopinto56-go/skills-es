@@ -19,7 +19,8 @@ if [ -e "$1" ] && [ ! -d "$1" ]; then
   exit 2
 fi
 
-# Is the copy $1/SKILL.md, of the skill $2, a version that was in this repository, byte for byte?
+# Is the copy $1/SKILL.md, of the skill $2, a version that was in this repository, without any change?
+# (--path: git compares it with the line endings that it stores, for a clone that converts them.)
 # Only the git history can tell. Without it (a ZIP, a shallow clone) the answer is no, and the copy is kept.
 earlier_version() {
   local id
