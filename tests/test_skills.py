@@ -240,13 +240,14 @@ class UpdateCopies(unittest.TestCase):
         self.git(self.origin, "commit", "-qm", text.strip(), *args)
 
     def bash(self, *args):
-        return subprocess.run(["bash", *map(str, args)], cwd=self.tmp, capture_output=True, text=True)
+        env = {**os.environ, "LC_ALL": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8"}
+        return subprocess.run(["bash", *map(str, args)], cwd=self.tmp, env=env, capture_output=True, text=True)
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
-        self.origin, self.clone, self.dest = self.tmp / "origin", self.tmp / "clone", self.tmp / "my skills"
+        self.origin, self.clone, self.dest = self.tmp / "origin", self.tmp / "clone", self.tmp / "mis guías d'Ana"
         self.copy = self.dest / "demo/SKILL.md"
         (self.origin / "skills/demo").mkdir(parents=True)
         shutil.copy(ROOT / "install.sh", self.origin)

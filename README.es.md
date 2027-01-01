@@ -37,7 +37,7 @@ git fetch && git checkout -q origin/main
 bash install.sh --update /ruta/a/skills
 ```
 
-Sustituye las copias que son una versión anterior sin cambios. Si editaste una, deja la tuya y escribe la orden que la compara con la nueva. Sin `--update`, solo dice qué copias son antiguas.
+Sustituye las copias que son una versión anterior sin cambios e instala las skills que aún no tengas. Si editaste una, deja la tuya y escribe la orden que la compara con la nueva. Sin `--update`, solo dice qué copias son antiguas.
 
 Reconoce una versión anterior por la historia de git. En un ZIP o en un clon superficial (`--depth 1`) falta esa historia, así que deja como está toda copia que sea distinta.
 

@@ -37,7 +37,7 @@ git fetch && git checkout -q origin/main
 bash install.sh --update /path/to/skills
 ```
 
-It replaces the copies that are an earlier version without changes. If you edited one, it keeps yours and prints the command that compares it with the new one. Without `--update`, it only says which copies are older.
+It replaces the copies that are an earlier version without changes, and installs the skills that you do not have yet. If you edited one, it keeps yours and prints the command that compares it with the new one. Without `--update`, it only says which copies are older.
 
 It recognises an earlier version by the git history. In a ZIP or a shallow clone (`--depth 1`) that history is missing, so it keeps every copy that is different.
 

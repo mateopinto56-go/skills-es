@@ -6,6 +6,8 @@ unset CDPATH  # with CDPATH set, "cd" prints the folder and DEST would hold it t
 
 usage() { echo "usage: bash install.sh [--update] <destination-folder>"; }
 die() { usage >&2; exit 2; }
+# A path to paste in a terminal. Not with %q: the bash 3.2 of macOS cuts the letters with an accent in two.
+quoted() { local s=${1//\'/\'\\\'\'}; printf "'%s'" "$s"; }
 
 update=""
 case "${1:-}" in
@@ -54,7 +56,7 @@ for d in skills/*/; do
   elif ! earlier_version "$DEST/$n" "$n"; then
     kept=1
     echo "kept (not the same as the new one): $n"
-    printf '  compare: diff -u %q %q\n' "$DEST/$n/SKILL.md" "$PWD/skills/$n/SKILL.md"
+    printf '  compare: diff -u %s %s\n' "$(quoted "$DEST/$n/SKILL.md")" "$(quoted "$PWD/skills/$n/SKILL.md")"
   elif [ -z "$update" ]; then
     older=1
     echo "older version: $n"
@@ -67,7 +69,7 @@ for d in skills/*/; do
     echo "updated: $n"
   fi
 done
-if [ -n "$older" ]; then printf '\nTo replace the ones marked "older version":\n  bash %q --update %q\n' "$0" "$1"; fi
+if [ -n "$older" ]; then printf '\nTo replace the ones marked "older version":\n  bash %s --update %s\n' "$(quoted "$0")" "$(quoted "$1")"; fi
 if [ -n "$kept" ]; then
   printf '\nThe ones marked "kept" were not touched. To take the new one, move your folder out of\n%s and run this again.\n' "$DEST"
 fi
